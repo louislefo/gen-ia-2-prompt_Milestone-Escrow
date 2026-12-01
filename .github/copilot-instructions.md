@@ -10,3 +10,4 @@ Key technical conventions:
 - Convert all BigInt values to decimal strings in API JSON responses.
 - Never commit secrets, private keys, .env.local, or .db files.
 - Write clean, simple English without emojis or contractions.
+- Never add Co-Authored-By trailers or AI assistant identities to git commits so AI tools never appear as GitHub contributors.
