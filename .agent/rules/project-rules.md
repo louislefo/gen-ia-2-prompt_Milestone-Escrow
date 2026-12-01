@@ -8,3 +8,4 @@
 6. Never use contractions in repository files; write all repository files in clear English.
 7. Never run git push, gh, or branch merges unless explicitly requested by the user.
 8. Verify every implementation step with npm run build and npm test against local Anvil when applicable.
+9. Never add Co-Authored-By trailers or AI identities to git commits so AI tools never appear as GitHub contributors.

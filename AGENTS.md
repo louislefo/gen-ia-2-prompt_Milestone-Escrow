@@ -23,6 +23,7 @@ Only the client can fund and release. Both parties can inspect the status and tr
 1. Never use mainnet or real funds. Everything runs locally on Anvil (Chain ID 31337).
 2. Never push directly to main. Always create a feature branch, commit one small task from docs/TASKS.md, and open a Pull Request.
 3. ONLY Louis Le Forestier (@louislefo) can merge Pull Requests into main. Other collaborators must never merge into main.
+4. NEVER add Co-Authored-By trailers or AI assistant identities (Claude, Codex, ChatGPT, Gemini, Copilot, etc.) to git commits or pull requests. Only the human student author should appear in Git history and GitHub contributors.
 4. Save every major AI prompt in docs/prompts/ and save screenshots of verified outputs (UI, tests, Remix, recovery states) in docs/screenshots/ for the final report. Never show Anvil private keys in screenshots.
 5. Never commit secrets, .env, .env.local, SQLite .db files, or Anvil private keys.
 6. Keep code simple, readable, and well structured like a student engineering project.

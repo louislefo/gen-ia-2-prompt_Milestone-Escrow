@@ -11,3 +11,4 @@
 9. In frontend wallet code, check connected account and Chain ID 31337 before writeContract, wait for receipt, reread state at receipt.blockNumber, and handle MetaMask cancellation (error 4001) cleanly.
 10. Never commit .env.local, ./data/escrow.db, or private keys.
 11. Run npm run build and npm test before opening a Pull Request.
+12. NEVER add Co-Authored-By lines or AI assistant identities to git commits. Only the human student may appear as a contributor.

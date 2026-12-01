@@ -26,6 +26,7 @@ Also read AGENTS.md, docs/PLAN.md, docs/TASKS.md, and docs/SCENARIOS_AND_UI.md b
 5. Make small, clear commits focused on one task from docs/TASKS.md.
 6. Push your feature branch and open a Pull Request on GitHub using .github/PULL_REQUEST_TEMPLATE.md, then wait for Louis Le Forestier to review and merge it.
 7. Before opening a Pull Request, run npm run build and npm test locally.
+8. NEVER add Co-Authored-By trailers or any AI identity to git commits. Only the student developer may appear as commit author and GitHub contributor.
 
 ## 3. Mandatory Evidence Rule (Prompts and Screenshots)
 
