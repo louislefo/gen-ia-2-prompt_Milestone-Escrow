@@ -79,6 +79,13 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
+  const message = error instanceof Error ? error.message : String(error);
+  if (message.includes("fetch failed") || message.includes("HTTP request failed")) {
+    console.error(
+      `Cannot reach local Anvil at ${RPC_URL}. Start Anvil in another terminal with: anvil --chain-id ${EXPECTED_CHAIN_ID}`
+    );
+  } else {
+    console.error(message);
+  }
   process.exit(1);
 });

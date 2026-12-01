@@ -183,13 +183,21 @@ test("MilestoneEscrow live Anvil acceptance and boundary checks", async (t) => {
     assert.equal(balance, 0n);
   });
 
-  await t.test("normal flow: fund 0.01 ETH, reject wrong-signer release, then release and reject repeat release", async () => {
+  await t.test("normal flow: fund 0.01 ETH, reject wrong-signer and wrong-state calls, then release and reject repeat release", async () => {
     const escrowAddress = await deployEscrow(
       clientAccount,
       clientAccount,
       beneficiaryAccount,
       AGREED_AMOUNT
     );
+
+    // 0. Boundary: client cannot release before funding (Created state)
+    await assertContractCallReverts({
+      address: escrowAddress,
+      functionName: "release",
+      account: clientAccount,
+      expectedReason: "Escrow is not in Funded state",
+    });
 
     // 1. Client funds exact 0.01 test ETH
     const fundHash = await walletClient.writeContract({
@@ -201,6 +209,9 @@ test("MilestoneEscrow live Anvil acceptance and boundary checks", async (t) => {
     });
     const fundReceipt = await publicClient.waitForTransactionReceipt({ hash: fundHash });
     assert.equal(fundReceipt.status, "success");
+
+    const latestAfterFund = await publicClient.getBlockNumber({ cacheTime: 0 });
+    assert.ok(latestAfterFund >= fundReceipt.blockNumber);
 
     const [, , , fundedState] = (await publicClient.readContract({
       address: escrowAddress,
@@ -215,6 +226,15 @@ test("MilestoneEscrow live Anvil acceptance and boundary checks", async (t) => {
 
     assert.equal(ESCROW_STATE_LABELS[fundedState], "Funded");
     assert.equal(fundedBalance, AGREED_AMOUNT);
+
+    // 1b. Boundary: client cannot fund a second time while already Funded
+    await assertContractCallReverts({
+      address: escrowAddress,
+      functionName: "fund",
+      account: clientAccount,
+      value: AGREED_AMOUNT,
+      expectedReason: "Escrow is not in Created state",
+    });
 
     // 2. Boundary: beneficiary attempts to release -> must revert on-chain
     await assertContractCallReverts({
@@ -239,6 +259,9 @@ test("MilestoneEscrow live Anvil acceptance and boundary checks", async (t) => {
       hash: releaseHash,
     });
     assert.equal(releaseReceipt.status, "success");
+
+    const latestAfterRelease = await publicClient.getBlockNumber({ cacheTime: 0 });
+    assert.ok(latestAfterRelease >= releaseReceipt.blockNumber);
 
     const [, , , releasedState] = (await publicClient.readContract({
       address: escrowAddress,
