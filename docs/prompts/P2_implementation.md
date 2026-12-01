@@ -62,3 +62,44 @@ Expected independent check: both RPC calls must target block 5 in the historical
 - Scope limitation: history is a local cache of frontend-submitted receipt metadata, not an independently authenticated blockchain record. Validate transaction status against an actual wallet receipt during integration. A public deployment would additionally require server-side receipt verification, authorization and contract/network scoping. The backend never signs or sends transactions.
 
 Save real API and terminal screenshots under `docs/screenshots/` after running the checks. Never include private keys, seed phrases or credentials. Record the observed results and any corrections before final submission.
+
+
+## Actual verification results — December 1, 2026
+
+### Development environment
+
+- Node.js: 24.21.0
+- npm: 11.19.0
+- Next.js: 15.5.29
+- Foundry / Anvil: 1.10.1
+- Solidity: 0.8.24
+- Chain ID: 31337
+
+### Backend verification
+
+| Test | Expected | Observed | Result |
+|---|---|---|---|
+| Production build | Successful compilation | No compilation or type errors | PASS |
+| Invalid block parameter | HTTP 400 | HTTP 400 | PASS |
+| Unavailable RPC | HTTP 503 | HTTP 503 | PASS |
+| Live escrow read | Valid blockchain data | Successful read | PASS |
+| Historical block read | Consistent snapshot | Correct snapshot | PASS |
+| SQLite persistence | Stored transaction retrieved | Correct data | PASS |
+| Duplicate transaction | Idempotent response | Correct response | PASS |
+| Automated test suite | No failures | 11 passed, 0 failed, 0 skipped | PASS |
+
+### AI-generated code correction
+
+The initial test suite passed 10 out of 11 tests. The SQLite test failed because Node.js SQLite returned an object with a null prototype, whereas the API returned a standard JSON object.
+
+Although their field values were identical, strict deep equality rejected the comparison.
+
+The expected SQLite objects were normalized using the spread operator before comparison. After this correction, all 11 tests passed.
+
+This demonstrates the importance of testing and reviewing AI-generated code instead of assuming its correctness.
+
+### Frontend integration
+
+The backend was combined locally with the frontend integration branch. The interface successfully displayed the Created state, the agreed amount of 0.01 test ETH, the client and beneficiary addresses, the contract balance and block 57 on chain 31337.
+
+Wallet-based transaction integration was not independently verified in this session.
