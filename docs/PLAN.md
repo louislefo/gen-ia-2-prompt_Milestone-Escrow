@@ -20,37 +20,51 @@ As a client, I want the application to recover cleanly when I cancel a wallet re
 - When: Client clicks Release and cancels the MetaMask confirmation.
 - Then: Screen shows "Release cancelled", no transaction is submitted, escrow stays Funded, and client can try again.
 
-## 3. Team Split (4 Students, Pull Request Workflow)
+## 3. Team Members and Role Split (4 Students, Strict Pull Request Workflow)
 
-Pair A (Backend and Smart Contract):
-- Dev 1 (Contract and Anvil): contracts/MilestoneEscrow.sol, contracts/abi.ts, Anvil setup, Remix deployment, tests/escrow.contract.test.ts.
-- Dev 2 (Backend API and SQLite): src/lib/blockchain/, src/lib/db/sqlite.ts, src/app/api/escrow/, src/app/api/history/, tests/api.test.ts.
+Team Members:
+- Louis Le Forestier (louis.le_forstier@edu.devinci.fr) - Repo Maintainer (ONLY person allowed to merge into main)
+- Thomas Anquetin (thomas.anquetin@edu.devinci.fr)
+- Baptiste Julie (baptiste.julie@edu.devinci.fr)
+- Aurelien Juvin (aurelin.juvin@edu.devinci.fr)
 
-Pair B (Frontend and Wallet):
-- Dev 3 (Frontend UI): src/app/page.tsx, src/components/EscrowStatusCard.tsx, StatusBanner.tsx, HistoryTable.tsx.
-- Dev 4 (MetaMask Wallet and Manual QA): src/lib/wallet/metaMask.ts, src/components/WalletControls.tsx, README.md, MetaMask test checklist.
+Role 1 - Louis Le Forestier: Smart Contract, Anvil, and Security (branch: feat/contract-*)
+- contracts/MilestoneEscrow.sol, contracts/abi.ts, Anvil setup, Remix deployment, tests/escrow.contract.test.ts.
+- Reviews and merges all Pull Requests into main.
+
+Role 2 - Thomas Anquetin: Backend API and SQLite (branch: feat/api-*)
+- src/lib/blockchain/, src/lib/db/sqlite.ts, src/app/api/escrow/, src/app/api/history/, tests/api.test.ts.
+
+Role 3 - Baptiste Julie: MetaMask Wallet Integration and QA (branch: feat/wallet-*)
+- src/lib/wallet/metaMask.ts, src/components/WalletControls.tsx, manual MetaMask QA and recovery tests.
+
+Role 4 - Aurelien Juvin: Frontend Visual UI (branch: feat/ui-*)
+- src/app/page.tsx, src/components/EscrowStatusCard.tsx, StatusBanner.tsx, HistoryTable.tsx (following docs/SCENARIOS_AND_UI.md).
 
 Shared by all 4 members:
-- Prompt logs in docs/prompts/ (P1, P2, P3).
-- AI security review in docs/security-review.md.
-- Acceptance verification log in docs/verification-log.md.
+- Save every major AI prompt in docs/prompts/ and output screenshots in docs/screenshots/ (without Anvil private keys).
+- AI security review in docs/security-review.md and verification log in docs/verification-log.md.
 - Final group PDF report and ZIP archive.
 
 ## 4. Roadmap (TD7 to TD10)
 
 TD7 - Plan and Connect:
-- Agree on this plan and create branches for Pair A and Pair B.
-- Install Foundry/Anvil, start anvil --chain-id 31337, deploy MilestoneEscrow.sol in Remix.
-- Complete first real GET /api/escrow read on local Anvil.
+- Agree on this plan, verify branch rules (no direct push to main, only Louis merges), and create feature branches.
+- Louis installs Foundry/Anvil, starts anvil --chain-id 31337, deploys MilestoneEscrow.sol in Remix.
+- Thomas achieves the first real GET /api/escrow read on local Anvil.
+- Aurelien starts the visual dashboard components; Baptiste prepares MetaMask on Anvil 31337.
 
-TD8 - Build Backend, SQLite, and Contract Tests:
-- Pair A finishes GET /api/escrow (with ?block= and cacheTime: 0), SQLite history API, and automated contract/API tests.
-- Pair B builds the status card, history table, and MetaMask connection flow.
+TD8 - Build Contract Tests, Backend API, SQLite, and Visual UI:
+- Louis finishes automated Anvil boundary tests (1 wei, wrong signer, repeat release).
+- Thomas finishes GET /api/escrow (?block= and cacheTime: 0), SQLite history API, and API tests.
+- Aurelien finishes the 3-step visual progress UI, status cards, banners, and history table.
+- Baptiste implements MetaMask connect, chain check, fund, release, and cancellation recovery in metaMask.ts and WalletControls.tsx.
 
-TD9 - Connect Full Wallet Flow and Recovery Screens:
-- Pair B connects Fund (0.01 test ETH), Release, Pending state, receipt refresh at receipt.blockNumber, and Cancellation recovery.
-- Both pairs integrate via Pull Requests and verify all 4 acceptance checks end to end.
+TD9 - Full Integration and End-to-End Verification:
+- Louis reviews and merges PRs from Thomas, Baptiste, and Aurelien into main.
+- Aurelien and Baptiste wire page.tsx end to end (API + MetaMask + SQLite receipt refresh at receipt.blockNumber).
+- All 4 members run all scenarios from docs/SCENARIOS_AND_UI.md and capture clean screenshots in docs/screenshots/.
 
-TD10 - Security Review, Verification, and Final Report:
-- Run AI security review on MilestoneEscrow.sol and API routes, verify the finding on Anvil, and document the retest.
-- Select the 2 to 3 most important prompts (P1, P2, P3), finalize the report, and package the group ZIP without credentials or node_modules.
+TD10 - Security Review, Prompt Selection, and Final Report:
+- Run AI security review on MilestoneEscrow.sol and API routes, verify on Anvil, and document the retest.
+- Select the 2 to 3 best prompts (P1, P2, P3) from docs/prompts/, compile the final group PDF report with screenshots, and package the ZIP without credentials, DB files, or node_modules.

@@ -55,6 +55,21 @@ Local DeFi Milestone Escrow application built for the ESILV Prompt Engineering f
    npm test
    ```
 
-## Team Workflow (4 Students)
+## Team Members (4 Students)
 
-See `docs/PLAN.md` and `AGENTS.md` for the 2-pair folder split, Pull Request rules, and AI assistant context files (`.agent/`, `.gemini/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`).
+- Louis Le Forestier (`louis.le_forstier@edu.devinci.fr`) - Smart Contract, Anvil, and Repo Maintainer
+- Thomas Anquetin (`thomas.anquetin@edu.devinci.fr`) - Backend API and SQLite
+- Baptiste Julie (`baptiste.julie@edu.devinci.fr`) - MetaMask Wallet Integration and QA
+- Aurelien Juvin (`aurelin.juvin@edu.devinci.fr`) - Frontend Visual UI
+
+## Team Workflow (4 Students - Strict Pull Requests Only)
+
+- NEVER push directly to `main`. Every change must be made on a feature branch and submitted via a Pull Request.
+- ONLY Louis Le Forestier (`@louislefo`) is allowed to merge Pull Requests into `main`.
+- Save every major AI prompt in `docs/prompts/` and save output screenshots in `docs/screenshots/` (with no Anvil private keys visible).
+
+Read these documents before starting:
+- `docs/TASKS.md`: small tasks split by person (Louis, Thomas, Baptiste, Aurelien) with exact branch names
+- `docs/SCENARIOS_AND_UI.md`: all Subject 5 scenarios, visual wireframe, colors, and button visibility rules
+- `docs/PLAN.md`: architecture and TD7 to TD10 roadmap
+- `CLAUDE.md` and `AGENTS.md`: full AI assistant and Git workflow rules (plus folder-level `CLAUDE.md` and `AGENTS.md` files)

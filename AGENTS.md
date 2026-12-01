@@ -1,4 +1,4 @@
-# Project Context for AI Assistants (Gen IA 2 Prompt - Subject 5: Milestone Escrow)
+# Project Context for AI Assistants (gen-ia-2-prompt_Milestone-Escrow - Subject 5)
 
 This file is the shared instruction file for all AI assistants working on this repository (ChatGPT, Codex, Claude, Gemini, Antigravity, and Copilot).
 
@@ -21,20 +21,27 @@ Only the client can fund and release. Both parties can inspect the status and tr
 ## Core Rules
 
 1. Never use mainnet or real funds. Everything runs locally on Anvil (Chain ID 31337).
-2. Never commit secrets, .env, .env.local, SQLite .db files, or Anvil private keys.
-3. Keep code simple, readable, and well structured like a student engineering project.
-4. Write all code, comments, and markdown files in clear English, with no emojis and no contractions.
-5. Always convert BigInt values to decimal strings before returning JSON from API routes.
-6. After a confirmed write transaction, read the escrow state at receipt.blockNumber (and use getBlockNumber({ cacheTime: 0 }) when asking viem for the latest block).
-7. On MetaMask cancellation or RPC failure, show a clear recovery message and preserve the last confirmed state.
+2. Never push directly to main. Always create a feature branch, commit one small task from docs/TASKS.md, and open a Pull Request.
+3. ONLY Louis Le Forestier (@louislefo) can merge Pull Requests into main. Other collaborators must never merge into main.
+4. Save every major AI prompt in docs/prompts/ and save screenshots of verified outputs (UI, tests, Remix, recovery states) in docs/screenshots/ for the final report. Never show Anvil private keys in screenshots.
+5. Never commit secrets, .env, .env.local, SQLite .db files, or Anvil private keys.
+6. Keep code simple, readable, and well structured like a student engineering project.
+7. Write all code, comments, and markdown files in clear English, with no emojis and no contractions.
+8. Always convert BigInt values to decimal strings before returning JSON from API routes.
+9. After a confirmed write transaction, read the escrow state at receipt.blockNumber (and use getBlockNumber({ cacheTime: 0 }) when asking viem for the latest block).
+10. On MetaMask cancellation or RPC failure, show a clear recovery message and preserve the last confirmed state.
 
 ## Team Ownership (4 Students, PR Workflow)
 
-- Pair A (Backend and Contract): owns contracts/, src/lib/blockchain/, src/lib/db/, src/app/api/, tests/escrow.contract.test.ts, tests/api.test.ts.
-- Pair B (Frontend and Wallet): owns src/app/page.tsx, src/components/, src/lib/wallet/.
-- Shared: docs/ (project plan, prompts P1 to P3, security review, verification log).
+Team members: Louis Le Forestier, Thomas Anquetin, Baptiste Julie, and Aurelien Juvin.
 
-Do not modify files outside your assigned pair area unless explicitly requested.
+- Role 1 - Louis Le Forestier (Smart Contract, Anvil, and Maintainer): owns contracts/, tests/escrow.contract.test.ts, and is the ONLY person allowed to merge into main.
+- Role 2 - Thomas Anquetin (Backend API and SQLite): owns src/lib/blockchain/, src/lib/db/, src/app/api/, tests/api.test.ts.
+- Role 3 - Baptiste Julie (MetaMask Wallet and QA): owns src/lib/wallet/, src/components/WalletControls.tsx, and manual MetaMask QA.
+- Role 4 - Aurelien Juvin (Frontend Visual UI): owns src/app/page.tsx, src/components/EscrowStatusCard.tsx, StatusBanner.tsx, HistoryTable.tsx.
+- Shared: docs/ (project plan, tasks, prompts, screenshots, security review, verification log).
+
+Do not modify files outside your assigned role area unless explicitly requested.
 
 ## Mandatory Acceptance Checks (Subject 5)
 

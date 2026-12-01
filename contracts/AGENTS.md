@@ -1,6 +1,6 @@
-# Contracts Folder Context (Pair A - Dev 1)
+# Contracts Folder Context (Role 1 - Smart Contract and Anvil)
 
-Owner: Pair A (Blockchain and Contract)
+Owner: Role 1 (Smart Contract and Anvil)
 
 ## Rules for Solidity Development
 

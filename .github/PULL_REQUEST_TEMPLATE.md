@@ -1,14 +1,14 @@
 ## Summary
 
-Describe what this pull request changes and which part of Subject 5 (Milestone Escrow) it implements.
+Describe what this pull request changes and which task from `docs/TASKS.md` it completes.
 
 ## Owned Area
 
-- [ ] Pair A - Smart Contract / Anvil (`contracts/`)
-- [ ] Pair A - Backend API / SQLite (`src/lib/blockchain/`, `src/lib/db/`, `src/app/api/`)
-- [ ] Pair B - Frontend UI (`src/app/page.tsx`, `src/components/`)
-- [ ] Pair B - MetaMask Wallet / Tests (`src/lib/wallet/`, `tests/`)
-- [ ] Shared - Documentation / Prompt Log (`docs/`)
+- [ ] Role 1 - Louis Le Forestier: Smart Contract / Anvil (`contracts/`, `tests/escrow.contract.test.ts`)
+- [ ] Role 2 - Thomas Anquetin: Backend API / SQLite (`src/lib/blockchain/`, `src/lib/db/`, `src/app/api/`, `tests/api.test.ts`)
+- [ ] Role 3 - Baptiste Julie: MetaMask Wallet / QA (`src/lib/wallet/`, `src/components/WalletControls.tsx`)
+- [ ] Role 4 - Aurelien Juvin: Frontend Visual UI (`src/app/page.tsx`, `src/components/EscrowStatusCard.tsx`, `StatusBanner.tsx`, `HistoryTable.tsx`)
+- [ ] Shared - Documentation / Prompts / Screenshots (`docs/`)
 
 ## Verification
 
@@ -16,12 +16,14 @@ Describe what this pull request changes and which part of Subject 5 (Milestone E
 - [ ] `npm test` passes (or explain what was tested manually on Anvil)
 - [ ] Checked against Subject 5 acceptance criteria
 
-## Public Repo Security Checklist
+## Prompt and Screenshot Evidence
+
+- [ ] Saved major AI prompts used for this task in `docs/prompts/` (if applicable)
+- [ ] Saved output screenshots in `docs/screenshots/` with no private keys visible (if applicable)
+
+## Public Repo Security and Merge Rules
 
 - [ ] No `.env` or `.env.local` file committed
 - [ ] No private keys, seed phrases, or screenshots showing Anvil private keys
 - [ ] No SQLite `.db` or `node_modules` files committed
-
-## Prompt Engineering Notes (Optional)
-
-If an AI prompt helped build or debug this PR, note the prompt ID or log file in `docs/prompts/`.
+- [ ] Ready for review and merge by Louis Le Forestier (ONLY Louis merges into `main`)

@@ -1,6 +1,6 @@
-# API Folder Context (Pair A - Dev 2)
+# API Folder Context (Role 2 - Backend API and SQLite)
 
-Owner: Pair A (Backend API and SQLite)
+Owner: Role 2 (Backend API and SQLite)
 
 ## Endpoints
 
