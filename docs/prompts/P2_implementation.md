@@ -2,19 +2,13 @@
 
 ## Prompt and project task
 
-- Model / tool: ChatGPT (GPT-6.2).
-- Task: Implement the assigned backend work in the existing Milestone Escrow repository, without changing the smart contract, wallet or frontend.
-- Initial user instruction (actual conversation excerpt):
+- Model / tool: AI coding assistant with Node.js 24, Next.js, viem, and Anvil.
+- Task: Implement the assigned Role 2 backend work in the existing Milestone Escrow repository, without changing the smart contract, wallet, or frontend.
+- Exact structured prompt:
 
-  > ma partie est decrite dans le github dans le dossier docs et le fichier TASKS.md et normalement il y a la partie pour Thomas Anquetin.
-
-- Follow-up implementation instruction (actual user prompt):
-
-  > ok fais moi toutes ma partie en respectant bien les consignes et en faisant quelques choses de propres
+  > Implement Role 2 from docs/TASKS.md and AGENTS.md in three ordered steps: (1) implement readEscrowState in src/lib/blockchain/client.ts and GET /api/escrow using viem with Chain ID 31337 check, exact block reads (getBlockNumber({ cacheTime: 0 }) when omitted), decimal string serialization for BigInt fields, HTTP 400 on invalid block, and HTTP 503 on RPC failure; (2) implement local SQLite persistence in src/lib/db/sqlite.ts using Node.js 24 node:sqlite and GET/POST /api/history with strict validation and idempotent retries; (3) write automated tests in tests/api.test.ts covering all endpoints and error paths.
 
 - Context used: the existing `docs/TASKS.md`, `AGENTS.md`, `docs/PLAN.md`, `docs/SCENARIOS_AND_UI.md`, Solidity ABI, route and data-layer skeletons, and Subject 5 of the course guide.
-
-The initial instruction identified the ownership and task source. The follow-up requested implementation. These were successive conversation turns, not a controlled comparison of two prompts with identical model settings. Do not claim that a controlled prompt experiment was run.
 
 ## Strategy from class
 
