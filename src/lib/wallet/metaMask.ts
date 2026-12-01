@@ -1,4 +1,5 @@
-import type { Address, Hash } from "viem";
+import { createWalletClient, custom, type Address, type EIP1193Provider, type Hash } from "viem";
+import { foundry } from "viem/chains";
 
 export interface WalletActionResult {
   hash: Hash;
@@ -6,17 +7,40 @@ export interface WalletActionResult {
   status: "success" | "reverted";
 }
 
-// TODO (Pair B - Dev 4): Implement MetaMask integration using viem:
-// - createWalletClient({ transport: custom(window.ethereum) })
-// - requestAddresses() on Connect
-// - verify chain ID is 31337 before any write
-// - fundEscrow: writeContract with exact value (parseEther("0.01") or BigInt(amountWei))
-// - releaseEscrow: writeContract with no ETH value
-// - waitForTransactionReceipt using a public client and return receipt.blockNumber
-// - handle user rejection (error code 4001) cleanly so the UI shows "Fund cancelled" or "Release cancelled"
+export const WRONG_NETWORK_MESSAGE =
+  "Wrong network detected. Switch MetaMask to Local Anvil (Chain ID 31337).";
+
+export function getMetaMaskProvider(): EIP1193Provider {
+  const provider = typeof window === "undefined"
+    ? undefined
+    : (window as Window & { ethereum?: EIP1193Provider }).ethereum;
+
+  if (!provider) {
+    throw new Error("Install or enable MetaMask to connect your Anvil test wallet.");
+  }
+  return provider;
+}
+
+export function getMetaMaskClient() {
+  return createWalletClient({ chain: foundry, transport: custom(getMetaMaskProvider()) });
+}
 
 export async function connectWallet(): Promise<Address> {
-  throw new Error("connectWallet is not implemented yet");
+  const [account] = await getMetaMaskClient().requestAddresses();
+  if (!account) {
+    throw new Error("Select an account in MetaMask to continue.");
+  }
+  return account;
+}
+
+export async function getWalletChainId(): Promise<number> {
+  return getMetaMaskClient().getChainId();
+}
+
+export async function assertLocalAnvil(wallet: ReturnType<typeof getMetaMaskClient>) {
+  if (await wallet.getChainId() !== foundry.id) {
+    throw new Error(WRONG_NETWORK_MESSAGE);
+  }
 }
 
 export async function fundEscrow(
