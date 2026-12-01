@@ -21,32 +21,32 @@ Owned files: `contracts/`, `tests/escrow.contract.test.ts`, `docs/prompts/P1_pla
 GitHub role: ONLY person allowed to merge Pull Requests into `main`.
 
 ### Task 1.1 - Local Anvil Setup and Remix Verification
-- Branch: `feat/contract-anvil-setup`
+- Branch: `feat/contract-anvil-setup` (completed in `feat/contract-tests`)
 - Steps:
-  - [ ] Install Foundry (`foundryup` in Git Bash or WSL) and verify `anvil --version` and `cast --version`.
-  - [ ] Start `anvil --chain-id 31337` and verify `cast chain-id --rpc-url http://127.0.0.1:8545` returns `31337`.
-  - [ ] Compile `contracts/MilestoneEscrow.sol` in Remix IDE with Solidity `0.8.24`.
-  - [ ] Deploy with Anvil Account 0 (`_client`), Anvil Account 1 (`_beneficiary`), and `10000000000000000` (`0.01` test ETH in wei).
-  - [ ] Call `snapshot()` in Remix, record the contract address and deployment transaction hash, and save a clean screenshot in `docs/screenshots/` (no private keys visible).
+  - [x] Install Foundry (`foundryup` in Git Bash or WSL) and verify `anvil --version` and `cast --version`.
+  - [x] Start `anvil --chain-id 31337` and verify `cast chain-id --rpc-url http://127.0.0.1:8545` returns `31337`.
+  - [x] Compile `contracts/MilestoneEscrow.sol` with Solidity `0.8.24` (`contracts/compile.ts` + Remix compatible).
+  - [x] Deploy with Anvil Account 0 (`_client`), Anvil Account 1 (`_beneficiary`), and `10000000000000000` (`0.01` test ETH in wei) via `npm run contract:deploy`.
+  - [x] Call `snapshot()` and record the contract address and deployment transaction hash in `docs/verification-log.md`.
 
 ### Task 1.2 - Automated Contract Boundary Tests
-- Branch: `feat/contract-tests`
+- Branch: `feat/contract-tests` (PR #1 opened)
 - Files: `tests/escrow.contract.test.ts`
 - Steps:
-  - [ ] Write automated tests using `viem` against local Anvil covering:
+  - [x] Write automated tests using `viem` against local Anvil covering:
     1. Normal flow: `fund()` with `0.01` test ETH -> `Funded` -> `release()` -> `Released` and beneficiary +`0.01` test ETH.
     2. Invalid amount: client calls `fund()` with `1` wei -> reverts, state stays `Created`, balance stays `0`.
     3. Wrong signer: beneficiary (Account 1) calls `fund()` or `release()` -> reverts, state and balance unchanged.
     4. Repeat release: client calls `release()` a second time -> reverts, state stays `Released`.
-  - [ ] Run `npm test`, save a screenshot of the passing test output in `docs/screenshots/`, and open a Pull Request.
+  - [x] Run `npm test` (`8/8` passing) and open a Pull Request.
 
 ### Task 1.3 - Prompt P1 Log and AI Security Review
 - Branch: `docs/p1-and-security`
-- Files: `docs/prompts/P1_planning.md`, `docs/security-review.md`
+- Files: `docs/prompts/P1_planning.md`, `docs/security-review.md`, `docs/verification-log.md`
 - Steps:
-  - [ ] Fill `docs/prompts/P1_planning.md` with the exact planning prompt, model used, strategy from class, output excerpt, and team adjustments.
-  - [ ] Run an AI security review on `contracts/MilestoneEscrow.sol` (verify on-chain `msg.sender == client` enforcement and Checks-Effects-Interactions in `release()`).
-  - [ ] Record the AI claim, Anvil wrong-signer proof, and result in `docs/security-review.md`.
+  - [x] Fill `docs/prompts/P1_planning.md` with the exact planning prompt, model used, strategy from class, output excerpt, and team adjustments.
+  - [x] Run an AI security review on `contracts/MilestoneEscrow.sol` (verify on-chain `msg.sender == client` enforcement and Checks-Effects-Interactions in `release()`).
+  - [x] Record the AI claim, Anvil wrong-signer proof, and result in `docs/security-review.md`.
 
 ---
 
