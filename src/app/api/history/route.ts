@@ -1,14 +1,36 @@
 import { NextResponse } from "next/server";
-import { listTxHistory } from "@/lib/db/sqlite";
+import { HistoryConflictError, HistoryValidationError, insertTxHistory, listTxHistory, validateTxHistory } from "../../../lib/db/sqlite";
 
-// TODO (Pair A - Dev 2): Connect GET and POST to src/lib/db/sqlite.ts with input validation.
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+const headers = { "Cache-Control": "no-store" };
+
 export async function GET() {
-  return NextResponse.json({ items: listTxHistory() });
+  try {
+    return NextResponse.json({ items: listTxHistory() }, { headers });
+  } catch {
+    return NextResponse.json({ error: "History unavailable" }, { status: 503, headers });
+  }
 }
 
-export async function POST() {
-  return NextResponse.json(
-    { error: "POST /api/history is not implemented yet" },
-    { status: 501 }
-  );
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400, headers });
+  }
+  try {
+    const entry = validateTxHistory(body);
+    const item = insertTxHistory(entry);
+    return NextResponse.json({ item }, { status: 200, headers });
+  } catch (error) {
+    if (error instanceof HistoryValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400, headers });
+    }
+    if (error instanceof HistoryConflictError) {
+      return NextResponse.json({ error: error.message }, { status: 409, headers });
+    }
+    return NextResponse.json({ error: "History unavailable" }, { status: 503, headers });
+  }
 }
