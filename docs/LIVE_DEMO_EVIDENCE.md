@@ -163,7 +163,22 @@ Observed result: State updates to `Released` (`Milestone completed.`), contract 
 
 ---
 
-## Step 8 - Automated Verification Suite on `main`
+## Step 8 - Offline Recovery Scenario (Anvil Stopped -> HTTP 503 -> Retry)
+
+Action: Stop local Anvil (`Ctrl + C`), click `Refresh`, verify the `HTTP 503` recovery banner and `Retry` button, then restart Anvil and click `Retry`.
+
+Observed result (verified live by Aurelien Juvin):
+- With Anvil offline: `GET /api/escrow` returns `503` `{ "error": "Escrow read unavailable" }`, stale action controls are cleared, and the red recovery banner with `Retry` appears while SQLite receipts remain visible.
+
+![Offline HTTP 503 recovery banner](./screenshots/live/live-offline-503.png)
+
+- After restarting Anvil and clicking `Retry`: the verified on-chain state is restored cleanly.
+
+![State restored after Retry](./screenshots/live/live-after-retry.png)
+
+---
+
+## Step 9 - Automated Verification Suite on `main`
 
 Command:
 ```powershell
