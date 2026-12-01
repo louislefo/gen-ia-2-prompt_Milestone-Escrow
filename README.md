@@ -69,7 +69,37 @@ Local DeFi Milestone Escrow application built for the ESILV Prompt Engineering f
 - Save every major AI prompt in `docs/prompts/` and save output screenshots in `docs/screenshots/` (with no Anvil private keys visible).
 
 Read these documents before starting:
+- `HOW_TO_USE.md`: complete step-by-step guide to run Anvil, MetaMask, live verification scenarios, and troubleshooting
+- `docs/LIVE_DEMO_EVIDENCE.md`: live demo screenshots, commands, and Anvil/Next.js logs
 - `docs/TASKS.md`: small tasks split by person (Louis, Thomas, Baptiste, Aurelien) with exact branch names
 - `docs/SCENARIOS_AND_UI.md`: all Subject 5 scenarios, visual wireframe, colors, and button visibility rules
 - `docs/PLAN.md`: architecture and TD7 to TD10 roadmap
+- `rendu/README.md`: final Word/PDF report and ZIP submission folder
 - `CLAUDE.md` and `AGENTS.md`: full AI assistant and Git workflow rules (plus folder-level `CLAUDE.md` and `AGENTS.md` files)
+
+## Repository Architecture
+
+```text
+gen-ia-2-prompt_Milestone-Escrow/
+├── contracts/               # Solidity 0.8.24 contract, ABI, compiler, local Anvil deploy script
+├── src/
+│   ├── app/                 # Next.js App Router pages, fonts, and API routes (/api/escrow, /api/history)
+│   ├── components/          # Visual UI components and MetaMask wallet controls
+│   └── lib/                 # viem blockchain client, node:sqlite store, MetaMask wallet helpers
+├── tests/                   # Automated Anvil contract tests and API/SQLite tests
+├── docs/
+│   ├── prompts/             # Documented AI prompts (P1, P2, P3, P4)
+│   ├── screenshots/
+│   │   ├── live/            # Live Anvil + MetaMask + SQLite end-to-end captures
+│   │   ├── backend/         # Backend JSON, tests, and integration captures
+│   │   └── ui-fixtures/     # Initial frontend fixture captures
+│   ├── LIVE_DEMO_EVIDENCE.md
+│   ├── PLAN.md
+│   ├── SCENARIOS_AND_UI.md
+│   ├── TASKS.md
+│   ├── security-review.md
+│   └── verification-log.md
+├── rendu/                   # Final Word (.docx) / PDF report submission folder
+├── HOW_TO_USE.md            # Step-by-step local run and verification guide
+└── README.md
+```
