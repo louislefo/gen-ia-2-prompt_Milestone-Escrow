@@ -130,29 +130,29 @@ Owned files: `src/app/page.tsx`, `src/components/EscrowStatusCard.tsx`, `src/com
 - Branch: `feat/ui-status-card`
 - Files: `src/components/EscrowStatusCard.tsx`, `src/components/StatusBanner.tsx`
 - Steps:
-  - [ ] Build `EscrowStatusCard.tsx` following the wireframe and Tailwind color guide in `docs/SCENARIOS_AND_UI.md`:
+  - [x] Build `EscrowStatusCard.tsx` following the wireframe and Tailwind color guide in `docs/SCENARIOS_AND_UI.md`:
     - Visual 3-step progress bar (`1. Created` -> `2. Funded` -> `3. Released`).
     - Color-coded status badge (`Created` amber, `Funded` blue, `Released` emerald).
     - Clear display of Agreed Amount (`0.01 test ETH`), Contract Balance, Client address, Beneficiary address, Contract address, Chain ID (`31337`), Block number, and a `Refresh State` button.
-  - [ ] Build `StatusBanner.tsx` with visual styles for `info`, `pending` (with tx hash and loading indicator), `success`, `warning` (cancelled), and `error` (with a `Retry` button).
-  - [ ] Save UI screenshots in `docs/screenshots/`, run `npm run build`, and open a Pull Request for Louis.
+  - [x] Build `StatusBanner.tsx` with visual styles for `info`, `pending` (with tx hash and loading indicator), `success`, `warning` (cancelled), and `error` (with a `Retry` button).
+  - [x] Save UI screenshots in `docs/screenshots/`, run `npm run build`, and open a Pull Request for Louis.
 
 ### Task 4.2 - Transaction Receipt History Table
 - Branch: `feat/ui-history-table`
 - Files: `src/components/HistoryTable.tsx`
 - Steps:
-  - [ ] Build `HistoryTable.tsx` to display receipts returned by `GET /api/history` (Action badge `FUND`/`RELEASE`, Status badge `Success`/`Reverted`, shortened Tx Hash with copy button, Block `#`, Amount in ETH, Timestamp).
-  - [ ] Handle empty state cleanly when no transactions exist yet.
-  - [ ] Run `npm run build` and open a Pull Request for Louis.
+  - [x] Build `HistoryTable.tsx` to display receipts returned by `GET /api/history` (Action badge `FUND`/`RELEASE`, Status badge `Success`/`Reverted`, shortened Tx Hash with copy button, Block `#`, Amount in ETH, Timestamp).
+  - [x] Handle empty state cleanly when no transactions exist yet.
+  - [x] Run `npm run build` and open a Pull Request for Louis.
 
 ### Task 4.3 - Full Page Assembly and Prompt Log
 - Branch: `feat/ui-page-integration`
 - Files: `src/app/page.tsx`, `docs/prompts/`
 - Steps:
-  - [ ] Connect `src/app/page.tsx` to `GET /api/escrow`, `GET /api/history`, `POST /api/history`, and Baptiste's `WalletControls.tsx`.
-  - [ ] After a confirmed `fund()` or `release()`, automatically reread `GET /api/escrow?block=<receipt.blockNumber>` and post the receipt to `/api/history`.
-  - [ ] Save the main UI generation prompt you used in `docs/prompts/` and final UI screenshots in `docs/screenshots/`.
-  - [ ] Run `npm run build` and open a Pull Request for Louis.
+  - [x] Connect `src/app/page.tsx` to `GET /api/escrow`, `GET /api/history`, `POST /api/history`, and Baptiste's `WalletControls.tsx`.
+  - [x] After a confirmed `fund()` or `release()`, automatically reread `GET /api/escrow?block=<receipt.blockNumber>` and post the receipt to `/api/history`.
+  - [x] Save the main UI generation prompt you used in `docs/prompts/` and final UI screenshots in `docs/screenshots/`.
+  - [x] Run `npm run build` and open a Pull Request for Louis.
 
 ---
 
