@@ -1,11 +1,30 @@
 import { NextResponse } from "next/server";
+import { readEscrowState } from "../../../lib/blockchain/client";
 
-// TODO (Pair A - Dev 2): Connect this route to readEscrowState from src/lib/blockchain/client.ts.
-// Support optional ?block=<integer> query parameter.
-// Return HTTP 503 with { error: "Escrow read unavailable" } when Anvil cannot be reached.
-export async function GET() {
-  return NextResponse.json(
-    { error: "GET /api/escrow is not implemented yet" },
-    { status: 501 }
-  );
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+const headers = { "Cache-Control": "no-store" };
+
+export async function GET(request: Request) {
+  const blocks = new URL(request.url).searchParams.getAll("block");
+  let blockNumber: bigint | undefined;
+  if (blocks.length > 0) {
+    const raw = blocks[0];
+    // Reject empty, repeated, negative, fractional and non-decimal values.
+    if (blocks.length !== 1 || !/^[1-9][0-9]{0,77}$/.test(raw)) {
+      return NextResponse.json({ error: "Block must be a positive integer" }, { status: 400, headers });
+    }
+    blockNumber = BigInt(raw);
+    if (blockNumber > (1n << 256n) - 1n) {
+      return NextResponse.json({ error: "Block is out of range" }, { status: 400, headers });
+    }
+  }
+
+  try {
+    const snapshot = await readEscrowState(blockNumber);
+    return NextResponse.json(snapshot, { headers });
+  } catch {
+    // Do not leak RPC credentials or internal node error details.
+    return NextResponse.json({ error: "Escrow read unavailable" }, { status: 503, headers });
+  }
 }
