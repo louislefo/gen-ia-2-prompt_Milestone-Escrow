@@ -26,7 +26,7 @@ Team Members:
 - Louis Le Forestier (louis.le_forstier@edu.devinci.fr) - Repo Maintainer (ONLY person allowed to merge into main)
 - Thomas Anquetin (thomas.anquetin@edu.devinci.fr)
 - Baptiste Julie (baptiste.julie@edu.devinci.fr)
-- Aurelien Juvin (aurelin.juvin@edu.devinci.fr)
+- Aurelien Juvin (aurelien.juvin@edu.devinci.fr)
 
 Role 1 - Louis Le Forestier: Smart Contract, Anvil, and Security (branch: feat/contract-*)
 - contracts/MilestoneEscrow.sol, contracts/abi.ts, Anvil setup, Remix deployment, tests/escrow.contract.test.ts.

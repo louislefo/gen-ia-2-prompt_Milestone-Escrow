@@ -49,7 +49,7 @@
   - `npm run build` passes (type check against the API and SQLite types and against Baptiste's `WalletControlsProps`).
   - `npm test` passes.
   - The page was rendered against temporary fixture API responses (not committed) for `Created`, `Funded`, `Released` and an HTTP 503 response, then Retry. Screenshots: `docs/screenshots/ui-fixture-*.png`. Each screen was compared with the wireframe and color table in `docs/SCENARIOS_AND_UI.md`.
-  - Still to do once Tasks 2.1 and 2.2 are merged: the live Anvil run (Fund then Release) and live screenshots.
+  - The live Anvil run (Fund then Release) was done after Tasks 2.1 and 2.2 were merged. See "Live verification and retest" below.
 
 ## Effect on the Application
 
@@ -61,3 +61,10 @@
   - On HTTP 503, the page clears the escrow snapshot so `WalletControls` cannot offer Fund or Release on an unverified state (Scenario E).
   - SQLite `CURRENT_TIMESTAMP` values are stored in UTC without a time zone, so the history table parses them as UTC before showing local time.
 - What we rejected: adding a second Connect button in the page header. Baptiste's `WalletControls` owns the connection flow; the page only observes the selected account (without a prompt) to show the "You - Client" tag.
+
+## Live verification and retest
+
+- Live verification: after the API (Tasks 2.1 and 2.2) and the page were merged into `main`, the page was run against the deployed contract on local Anvil (Chain ID 31337) with MetaMask (Account 0 as client). The states `Created`, `Funded` and `Released`, the cancellation banners, the HTTP 503 banner and `Retry` were checked on the real page. Screenshots: `docs/screenshots/live/`.
+- Failure observed: on a second machine, after Anvil was restarted, a Fund transaction stayed `Pending`. MetaMask reused the nonce it had cached from the previous run.
+- Fix applied: clear the MetaMask activity data (or re-import Account 0) before signing again.
+- Retest result: Fund was confirmed and the page moved to `Funded`.
