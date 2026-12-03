@@ -162,3 +162,7 @@ Expected: `11` tests pass, `0` failed, `0` skipped.
   Check that Anvil is running in Terminal 1 (`anvil --chain-id 31337`) and that `.env.local` has the current `ESCROW_ADDRESS` from `npm run contract:deploy`.
 - **Fresh demo reset**:
   Stop Anvil, delete `./data/escrow.db` if you want an empty SQLite history table, restart Anvil, run `npm run contract:deploy`, update `.env.local` if the address changed, and clear MetaMask activity tab data.
+- **A transaction stays "Pending" after restarting Anvil**:
+  MetaMask reuses the nonce cached from the previous run. After every Anvil restart, clear the MetaMask activity data (or re-import Account 0) before signing.
+- **Receipts are not saved after restarting Anvil**:
+  A restarted Anvil replays the same transaction hashes and the `tx_history` table refuses duplicates. After every Anvil restart, move the old database aside, for example `mv data/escrow.db data/escrow-old.db`.

@@ -123,7 +123,7 @@ Owned files: `src/lib/wallet/metaMask.ts`, `src/components/WalletControls.tsx`, 
 
 ## Person 4: Aurelien Juvin (Role 4 - Frontend Visual UI and Integration)
 
-Email: `aurelin.juvin@edu.devinci.fr`
+Email: `aurelien.juvin@edu.devinci.fr`
 Owned files: `src/app/page.tsx`, `src/components/EscrowStatusCard.tsx`, `src/components/StatusBanner.tsx`, `src/components/HistoryTable.tsx`, `docs/prompts/`
 
 ### Task 4.1 - Visual Escrow Progress Card and Status Badges

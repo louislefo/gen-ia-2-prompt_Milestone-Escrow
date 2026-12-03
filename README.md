@@ -60,7 +60,7 @@ Local DeFi Milestone Escrow application built for the ESILV Prompt Engineering f
 - Louis Le Forestier (`louis.le_forstier@edu.devinci.fr`) - Smart Contract, Anvil, and Repo Maintainer
 - Thomas Anquetin (`thomas.anquetin@edu.devinci.fr`) - Backend API and SQLite
 - Baptiste Julie (`baptiste.julie@edu.devinci.fr`) - MetaMask Wallet Integration and QA
-- Aurelien Juvin (`aurelin.juvin@edu.devinci.fr`) - Frontend Visual UI
+- Aurelien Juvin (`aurelien.juvin@edu.devinci.fr`) - Frontend Visual UI
 
 ## Team Workflow (4 Students - Strict Pull Requests Only)
 
