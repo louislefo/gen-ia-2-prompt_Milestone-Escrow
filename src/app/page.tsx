@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { Address } from "viem";
+import { AppHeader } from "@/components/AppHeader";
 import { EscrowStatusCard } from "@/components/EscrowStatusCard";
 import { WalletControls } from "@/components/WalletControls";
 import { StatusBanner, type BannerTone } from "@/components/StatusBanner";
@@ -190,21 +192,13 @@ export default function HomePage() {
   );
 
   const chainId = escrow?.chainId ?? EXPECTED_CHAIN_ID;
-  const nodeColor = escrow ? "#0B7A53" : banner?.retry ? "#B42318" : "#9AA3AF";
+  const nodeStatus = escrow ? "online" : banner?.retry ? "offline" : "loading";
 
   return (
     <div
       className={`${grotesk.variable} ${mono.variable} min-h-screen bg-white font-[family-name:var(--font-grotesk)] text-[#0F1B2D] antialiased`}
     >
-      <header className="border-b border-[#E4E7EB]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <p className="text-[16px] font-semibold tracking-[-0.01em]">Milestone escrow</p>
-          <p className="flex items-center gap-2 text-[13px] text-[#5D6878]">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: nodeColor }} aria-hidden="true" />
-            Anvil, chain {chainId}
-          </p>
-        </div>
-      </header>
+      <AppHeader chainId={chainId} nodeStatus={nodeStatus} />
 
       <main className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
         <div className="pt-6 empty:pt-0">
@@ -245,6 +239,24 @@ export default function HomePage() {
 
         <div className="mt-20">
           <HistoryTable items={history} loading={historyLoading} error={historyError} />
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E7EB] pt-6 text-[14px] text-[#5D6878]">
+          <span>Inspect mined blocks, parent hashes, and live balances on local Anvil.</span>
+          <div className="flex flex-wrap items-center gap-6">
+            <Link
+              href="/explorer"
+              className="font-medium text-[#0F1B2D] underline decoration-[#C5CBD3] underline-offset-4 hover:decoration-[#0F1B2D]"
+            >
+              Open Chain Explorer
+            </Link>
+            <Link
+              href="/lab"
+              className="font-medium text-[#0F1B2D] underline decoration-[#C5CBD3] underline-offset-4 hover:decoration-[#0F1B2D]"
+            >
+              Open Boundary Lab
+            </Link>
+          </div>
         </div>
       </main>
     </div>
