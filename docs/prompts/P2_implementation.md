@@ -26,27 +26,101 @@ This avoids a stale cached latest block and supports reading the exact receipt b
 
 ## Controlled prompt revision to perform and record
 
-Use the same model, settings, ABI and input cases for both prompts. Only the explicit exact-block requirement changes. These prompts are a proposed experiment; record actual answers and outcomes after running them, rather than inventing results.
+## Controlled prompt revision — Experimental results
 
-**V1:**
+### Experimental objective
+
+The objective was to evaluate whether adding an explicit block-consistency requirement improves the quality and reliability of AI-generated blockchain code.
+
+- Tool: OpenAI ChatGPT.
+- Model: [Insert the actual model used for both responses].
+- Strategy: Iterative prompt refinement and constraint-based prompting.
+- Evaluation date: December 3, 2026.
+- Evaluation method: Manual inspection of the generated implementations and proposed tests.
+
+### V1 — Initial prompt
 
 > Implement a TypeScript viem read function for the MilestoneEscrow contract. Use the existing snapshot ABI and return the client, beneficiary, amount, escrow balance, state and block as JSON-compatible values. Explain your assumptions and provide a test for a receipt at block 5 when the latest block is 7.
 
-**V2:**
+### V2 — Revised prompt
 
 > Implement a TypeScript viem read function for the MilestoneEscrow contract. Use the existing snapshot ABI and return the client, beneficiary, amount, escrow balance, state and block as JSON-compatible values. Explain your assumptions and provide a test for a receipt at block 5 when the latest block is 7. Both snapshot() and getBalance() must use the exact same requested block; when no block is provided, obtain it using getBlockNumber({ cacheTime: 0 }).
 
-Expected independent check: both RPC calls must target block 5 in the historical request; neither may use latest. The expected behavior follows from the course guide and can be verified by inspecting RPC calls and the actual receipt block.
+### Prompt refinement strategy
 
-| Check | Expected | Observed / result |
-| --- | --- | --- |
-| V1 prompt output | Inspect both RPC block arguments | Not run |
-| V2 prompt output | Both reads explicitly use the same selected block | Not run |
-| API fixture, latest and historical | 200; decimal strings; exact block arguments | Run `npm test` locally and record output |
-| Invalid block | 400 before RPC | Run `npm test` locally and record output |
-| RPC offline and retry | 503, then 200 after recovery | Run `npm test` locally and record output |
-| SQLite insert/list and retry | Exact wei, persisted row, no duplicate | Passed a direct SQLite smoke check on Node.js 22.16.0 in the assistant environment; full Node.js 24 API suite still pending |
-| Live Anvil | Snapshot agrees with Remix and the same block reread | Requires deployed local contract |
+The revised prompt explicitly specifies how the blockchain block must be selected and shared between both read operations.
+
+The expected improvement was to reduce ambiguity concerning historical reads, data consistency and cached block numbers.
+
+### Output comparison
+
+| Evaluation criterion | V1 | V2 |
+|---|---|---|
+| Uses viem | Satisfied | Satisfied |
+| Reads receipt block 5 instead of latest block 7 | Satisfied | Satisfied |
+| Uses the same block for snapshot and balance | Satisfied | Satisfied |
+| Retrieves the latest block with cacheTime: 0 | Satisfied | Satisfied |
+| Preserves BigInt precision through decimal strings | Satisfied | Satisfied |
+| Proposes a historical block regression test | Satisfied | Satisfied |
+| Explicitly tests the cacheTime argument | Not covered | Satisfied |
+| Tests block zero as an explicit argument | Not covered | Satisfied |
+| Uses a mocked viem RPC transport | Satisfied | Uses an injected mock client instead |
+| Returns chain ID and contract address | Satisfied | Missing |
+| Provides realistic escrow state and balance fixtures | Satisfied | Inconsistent |
+
+### Output excerpts
+
+Both responses resolved a single block number before performing the two blockchain reads and passed it explicitly to both operations.
+
+V1:
+
+`const blockNumber = receipt?.blockNumber ?? (await publicClient.getBlockNumber({ cacheTime: 0 }));`
+
+V2:
+
+`const blockNumber = requestedBlock ?? (await publicClient.getBlockNumber({ cacheTime: 0 }));`
+
+V1 accepts a transaction receipt, whereas V2 accepts a block number directly. Both approaches satisfy the main historical-read requirement.
+
+### Critical evaluation
+
+The revised prompt did not produce an improvement in the fundamental block-consistency logic because V1 already implemented this requirement correctly.
+
+However, V2 provided more explicit unit-test coverage, including verification of the cacheTime argument and the handling of block zero.
+
+An important limitation was identified in the V2 response. Its mock data associates the Created state with a positive escrow balance and the Funded state with a zero balance. These values do not represent the normal milestone escrow lifecycle defined by our contract.
+
+V1 provided more realistic state transitions and included chain ID and contract address in its response.
+
+Both responses assumed ABI export names and import paths that would need to be checked against the actual repository. Neither generated implementation was executed or integrated during this comparison.
+
+### Effect on the application
+
+We retained the existing verified backend implementation instead of replacing it with either generated response.
+
+The retained implementation includes:
+
+- Explicit block selection.
+- Consistent historical reads.
+- Uncached latest-block retrieval.
+- Decimal string serialization.
+- Network validation.
+- Chain ID and contract address in the API response.
+- Error handling and input validation.
+
+The existing project implementation was independently verified on December 1, 2026, using the automated test suite and a live local Anvil deployment.
+
+Observed project results: 11 tests passed, 0 failed and 0 skipped. The production build also completed successfully.
+
+These results apply to the existing project implementation, not to the two newly generated code samples.
+
+### Conclusion
+
+Adding explicit technical constraints improved the clarity of the prompt and the coverage of some proposed tests. Nevertheless, V2 introduced inconsistencies that were not present in V1.
+
+This experiment demonstrates that prompt refinement can improve specific aspects of an AI-generated response without guaranteeing its overall correctness.
+
+Human review, independent acceptance criteria and automated testing remain necessary when using generative AI to develop blockchain applications.
 
 ## Effect on the application and security
 
