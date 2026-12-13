@@ -2,7 +2,7 @@
 
 ## Prompt and Project Task
 
-- Model / Tool used: AI coding assistant with Node.js 24, viem, and local Anvil.
+- Model / Tool used: OpenAI ChatGPT (GPT-6.2) with Node.js 24, viem, and local Anvil.
 - Task: Implement the MetaMask wallet flow and recovery verification for Subject 5 (Role 3: `src/lib/wallet/metaMask.ts` and `src/components/WalletControls.tsx`).
 - Exact prompt:
   "Implement Role 3 from docs/TASKS.md and docs/SCENARIOS_AND_UI.md using task decomposition in three steps: (1) connect MetaMask with viem custom(window.ethereum) and verify Chain ID 31337 and the selected account before any write; (2) implement fundEscrow and releaseEscrow with waitForTransactionReceipt and a pending transaction hash callback; (3) handle EIP-1193 error code 4001 so cancelling in MetaMask shows Fund cancelled or Release cancelled while preserving the last confirmed escrow state, and verify all scenarios against local Anvil."

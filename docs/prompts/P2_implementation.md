@@ -1,136 +1,102 @@
-# Prompt P2 - Backend implementation
+# Prompt P2 — Backend implementation and prompt refinement
 
 ## Prompt and project task
 
-- Model / tool: AI coding assistant with Node.js 24, Next.js, viem, and Anvil.
-- Task: Implement the assigned Role 2 backend work in the existing Milestone Escrow repository, without changing the smart contract, wallet, or frontend.
-- Exact structured prompt:
+Role 2 is responsible for the blockchain read client, the escrow API, SQLite transaction history and backend verification. The existing contract, wallet and frontend belong to other team members.
 
-  > Implement Role 2 from docs/TASKS.md and AGENTS.md in three ordered steps: (1) implement readEscrowState in src/lib/blockchain/client.ts and GET /api/escrow using viem with Chain ID 31337 check, exact block reads (getBlockNumber({ cacheTime: 0 }) when omitted), decimal string serialization for BigInt fields, HTTP 400 on invalid block, and HTTP 503 on RPC failure; (2) implement local SQLite persistence in src/lib/db/sqlite.ts using Node.js 24 node:sqlite and GET/POST /api/history with strict validation and idempotent retries; (3) write automated tests in tests/api.test.ts covering all endpoints and error paths.
+The original implementation request was submitted to ChatGPT in French:
 
-- Context used: the existing `docs/TASKS.md`, `AGENTS.md`, `docs/PLAN.md`, `docs/SCENARIOS_AND_UI.md`, Solidity ABI, route and data-layer skeletons, and Subject 5 of the course guide.
+> ok fais moi toutes ma partie en respectant bien les consignes et en faisant quelques choses de propres
+
+This request followed the identification of Role 2 in `docs/TASKS.md` and the discussion of the three assigned tasks. The attached course guide, existing repository, contract ABI and shared API response interfaces supplied the technical context. The request was broad; its requirements were subsequently decomposed into the read client and HTTP endpoint, local history storage, and automated tests. This is a description of the development context, not a reconstruction of a verbatim structured prompt. The model used for the original implementation session was not separately recorded here.
+
+For the subsequent V1/V2 comparison, the tool was OpenAI ChatGPT and the model was GPT-6.2 for both responses (confirmed by the team member). The exact comparison prompts appear below.
 
 ## Strategy from class
 
-Task decomposition: split the implementation into the three assigned deliverables, preserving their branch boundaries. The verified ABI and response interfaces constrain each subsequent coding step. This limits cross-role changes and provides independent acceptance checks.
+Task decomposition divided the backend into three independently verifiable tasks. Prompt chaining used the existing interface requirements and observed intermediate results to guide later implementation and correction. Iterative prompt refinement then made one technical requirement explicit in V2: resolve the block once and use it for both reads, bypassing the latest-block cache when necessary.
 
-## Output excerpt and verification
+## Output excerpt and verification of the project implementation
 
-The proposed read logic uses a single selected block for `snapshot()` and `getBalance()`. The response converts the amount, balance and block from BigInt to decimal strings. The API validates the query before issuing an RPC call and returns a generic 503 on failure. SQLite uses parameterized statements and stores wei and block numbers as text.
+The retained implementation uses a single selected block for the contract state and balance. An excerpt of the retained block-selection logic is:
 
 ```ts
 const block = blockNumber ?? await client.getBlockNumber({ cacheTime: 0 });
 ```
 
-This avoids a stale cached latest block and supports reading the exact receipt block after wallet confirmation. The contract ABI and local chain ID were checked against the repository. Automated tests are supplied for deterministic RPC fixtures, temporary SQLite storage, invalid input and offline/retry behavior. The optional live test must be run against the deployed Anvil contract. Fixture results are not on-chain evidence.
+The API preserves wei and block-number precision using decimal strings, validates block input before RPC access, checks the network, and returns a controlled error if a read fails. SQLite uses parameterized statements and unique transaction hashes to support safe, idempotent retries.
 
-## Controlled prompt revision to perform and record
+The project was compiled and tested on the student's local environment on December 1, 2026. A live Anvil read, historical reread, RPC recovery, invalid parameters and SQLite behavior were verified as part of the project test suite. These results refer to the retained backend, not to the two experimental implementations generated later.
 
-## Controlled prompt revision — Experimental results
+## Controlled prompt revision — Observed comparison
 
-### Experimental objective
+### Experimental objective and method
 
-The objective was to evaluate whether adding an explicit block-consistency requirement improves the quality and reliability of AI-generated blockchain code.
+On December 3, 2026, two prompts were submitted to GPT-6.2 to compare the proposed implementations and tests. The intended independent check was that a request for receipt block 5 must read both the contract snapshot and balance at block 5, even when the latest block is 7. The latest-block path should explicitly use `cacheTime: 0`.
 
-- Tool: OpenAI ChatGPT.
-- Model: [Insert the actual model used for both responses].
-- Strategy: Iterative prompt refinement and constraint-based prompting.
-- Evaluation date: December 3, 2026.
-- Evaluation method: Manual inspection of the generated implementations and proposed tests.
+The responses were reviewed manually against the contract's normal lifecycle and the project's API requirements. Their code was not executed or integrated. The model was the same in both runs; identical model settings and supplementary context were not independently recorded. This is therefore a descriptive comparison of two observed responses, not a controlled statistical demonstration of the effect of prompt wording.
 
-### V1 — Initial prompt
+### V1 — Initial prompt (exact text)
 
 > Implement a TypeScript viem read function for the MilestoneEscrow contract. Use the existing snapshot ABI and return the client, beneficiary, amount, escrow balance, state and block as JSON-compatible values. Explain your assumptions and provide a test for a receipt at block 5 when the latest block is 7.
 
-### V2 — Revised prompt
+### V2 — Revised prompt (exact text)
 
 > Implement a TypeScript viem read function for the MilestoneEscrow contract. Use the existing snapshot ABI and return the client, beneficiary, amount, escrow balance, state and block as JSON-compatible values. Explain your assumptions and provide a test for a receipt at block 5 when the latest block is 7. Both snapshot() and getBalance() must use the exact same requested block; when no block is provided, obtain it using getBlockNumber({ cacheTime: 0 }).
 
-### Prompt refinement strategy
+### Actual output excerpts
 
-The revised prompt explicitly specifies how the blockchain block must be selected and shared between both read operations.
+V1 selects the receipt block if present:
 
-The expected improvement was to reduce ambiguity concerning historical reads, data consistency and cached block numbers.
+```ts
+const blockNumber =
+  receipt?.blockNumber ??
+  (await publicClient.getBlockNumber({ cacheTime: 0 }));
+```
 
-### Output comparison
+V2 selects the requested block directly:
 
-| Evaluation criterion | V1 | V2 |
-|---|---|---|
-| Uses viem | Satisfied | Satisfied |
-| Reads receipt block 5 instead of latest block 7 | Satisfied | Satisfied |
-| Uses the same block for snapshot and balance | Satisfied | Satisfied |
-| Retrieves the latest block with cacheTime: 0 | Satisfied | Satisfied |
-| Preserves BigInt precision through decimal strings | Satisfied | Satisfied |
-| Proposes a historical block regression test | Satisfied | Satisfied |
-| Explicitly tests the cacheTime argument | Not covered | Satisfied |
-| Tests block zero as an explicit argument | Not covered | Satisfied |
-| Uses a mocked viem RPC transport | Satisfied | Uses an injected mock client instead |
-| Returns chain ID and contract address | Satisfied | Missing |
-| Provides realistic escrow state and balance fixtures | Satisfied | Inconsistent |
+```ts
+const blockNumber =
+  requestedBlock ??
+  (await publicClient.getBlockNumber({ cacheTime: 0 }));
+```
 
-### Output excerpts
+Both responses explicitly pass `blockNumber` to `readContract()` and `getBalance()` and serialize integer amounts and the block to strings. V1 accepts a receipt object and V2 accepts a block number; either approach can support historical reads.
 
-Both responses resolved a single block number before performing the two blockchain reads and passed it explicitly to both operations.
+### Evaluation of the generated outputs
 
-V1:
+| Criterion | V1 | V2 |
+| --- | --- | --- |
+| Receipt block 5 selected instead of latest block 7 | Satisfied by inspection | Satisfied by inspection |
+| Same block for snapshot and balance | Satisfied | Satisfied |
+| Uncached latest-block retrieval in implementation | Satisfied | Satisfied |
+| Exact decimal-string serialization | Satisfied | Satisfied |
+| Historical-read test proposed | Yes | Yes |
+| Explicit assertion of cacheTime: 0 | No | Yes |
+| Explicit zero-block test | No | Yes, at the helper level only |
+| RPC-level verification | Mocked viem transport checks RPC block arguments | Injected mock client checks method arguments |
+| Chain ID and contract address returned | Yes | Missing |
+| Configured network checked against actual RPC chain | Not enforced | Not enforced |
+| State/balance fixtures for the normal lifecycle | Coherent | Inconsistent |
 
-`const blockNumber = receipt?.blockNumber ?? (await publicClient.getBlockNumber({ cacheTime: 0 }));`
+V1's fixture represents a funded escrow at block 5 and a released escrow with zero balance at block 7. V2's fixtures instead associate Created with a positive balance and Funded with a zero balance. These do not match the ordinary funding and release sequence of this project. Both experiments use a hypothetical 1 ETH amount rather than the project's 0.01 test ETH, so the generated fixtures are not live project evidence.
 
-V2:
+The zero-block test in V2 demonstrates the use of `??` instead of a truthiness check in the helper. It does not imply that block zero is accepted by the HTTP route, which requires a positive integer, or that a contract deployed later exists at genesis.
 
-`const blockNumber = requestedBlock ?? (await publicClient.getBlockNumber({ cacheTime: 0 }));`
-
-V1 accepts a transaction receipt, whereas V2 accepts a block number directly. Both approaches satisfy the main historical-read requirement.
-
-### Critical evaluation
-
-The revised prompt did not produce an improvement in the fundamental block-consistency logic because V1 already implemented this requirement correctly.
-
-However, V2 provided more explicit unit-test coverage, including verification of the cacheTime argument and the handling of block zero.
-
-An important limitation was identified in the V2 response. Its mock data associates the Created state with a positive escrow balance and the Funded state with a zero balance. These values do not represent the normal milestone escrow lifecycle defined by our contract.
-
-V1 provided more realistic state transitions and included chain ID and contract address in its response.
-
-Both responses assumed ABI export names and import paths that would need to be checked against the actual repository. Neither generated implementation was executed or integrated during this comparison.
+Both answers assume ABI or helper export names that would require adaptation to the repository. Neither is a verified drop-in replacement. V1 returns chain metadata but does not independently enforce the configured chain ID; V2 omits this metadata entirely.
 
 ### Effect on the application
 
-We retained the existing verified backend implementation instead of replacing it with either generated response.
+The refined prompt made the block consistency requirement more explicit and the second answer added specific cache and zero-block assertions. However, the first answer already satisfied the key block requirement, and the second introduced inconsistent mock data and omitted required project metadata. The experiment therefore does not show a general improvement in correctness.
 
-The retained implementation includes:
-
-- Explicit block selection.
-- Consistent historical reads.
-- Uncached latest-block retrieval.
-- Decimal string serialization.
-- Network validation.
-- Chain ID and contract address in the API response.
-- Error handling and input validation.
-
-The existing project implementation was independently verified on December 1, 2026, using the automated test suite and a live local Anvil deployment.
-
-Observed project results: 11 tests passed, 0 failed and 0 skipped. The production build also completed successfully.
-
-These results apply to the existing project implementation, not to the two newly generated code samples.
-
-### Conclusion
-
-Adding explicit technical constraints improved the clarity of the prompt and the coverage of some proposed tests. Nevertheless, V2 introduced inconsistencies that were not present in V1.
-
-This experiment demonstrates that prompt refinement can improve specific aspects of an AI-generated response without guaranteeing its overall correctness.
-
-Human review, independent acceptance criteria and automated testing remain necessary when using generative AI to develop blockchain applications.
+We retained the previously tested backend rather than replacing it with either experimental answer. Its explicit block selection, string serialization, network validation, API response metadata, error handling and historical-read support remain appropriate. The generated examples were useful for reviewing test design, but unrealistic fixture values were rejected.
 
 ## Effect on the application and security
 
-- Kept the shared ABI, response type, field names, local chain ID, Next.js routes and Node SQLite choice.
-- Added strict decimal and hexadecimal format validation, no-store responses, parameterized SQL and idempotent retry for a previously recorded receipt.
-- Rejected converting wei to a JavaScript number or silently returning an old snapshot on RPC failure.
-- Scope limitation: history is a local cache of frontend-submitted receipt metadata, not an independently authenticated blockchain record. Validate transaction status against an actual wallet receipt during integration. A public deployment would additionally require server-side receipt verification, authorization and contract/network scoping. The backend never signs or sends transactions.
+The backend preserves the shared ABI, response schema and local network configuration. It validates request formats, uses no-store HTTP responses and parameterized SQL, and handles repeated identical transaction records without duplicating them. It does not sign or send blockchain transactions.
 
-Save real API and terminal screenshots under `docs/screenshots/` after running the checks. Never include private keys, seed phrases or credentials. Record the observed results and any corrections before final submission.
-
+SQLite is a local cache of receipt information submitted by the frontend. Input validation is not proof that a receipt is authentic. A production system would need to verify receipts independently on-chain and scope history by the relevant network and contract, with appropriate authorization. The separate group security review in `docs/security-review.md` addresses on-chain authorization and the order of state changes during payout.
 
 ## Actual verification results — December 1, 2026
 
@@ -146,28 +112,31 @@ Save real API and terminal screenshots under `docs/screenshots/` after running t
 ### Backend verification
 
 | Test | Expected | Observed | Result |
-|---|---|---|---|
-| Production build | Successful compilation | No compilation or type errors | PASS |
-| Invalid block parameter | HTTP 400 | HTTP 400 | PASS |
+| --- | --- | --- | --- |
+| Production build | Successful compilation | Compilation and type checking succeeded | PASS |
+| Invalid block (`abc`, `-1`) | HTTP 400 | HTTP 400 | PASS |
 | Unavailable RPC | HTTP 503 | HTTP 503 | PASS |
-| Live escrow read | Valid blockchain data | Successful read | PASS |
-| Historical block read | Consistent snapshot | Correct snapshot | PASS |
-| SQLite persistence | Stored transaction retrieved | Correct data | PASS |
-| Duplicate transaction | Idempotent response | Correct response | PASS |
-| Automated test suite | No failures | 11 passed, 0 failed, 0 skipped | PASS |
+| RPC fixture and retry | Exact block, correct JSON, recovery | Automated test passed | PASS |
+| Live Anvil read | Read deployed escrow | Automated live test passed | PASS |
+| Historical reread | Same block, consistent values | Automated live test passed | PASS |
+| History GET (initially empty) | HTTP 200 | HTTP 200, `{"items":[]}` | PASS |
+| SQLite persistence and validation | Exact data, duplicate retry, invalid input handling | Automated test passed after correction | PASS |
+| Complete group test suite | No failures | 11 passed, 0 failed, 0 skipped | PASS |
+
+The complete suite includes backend and contract tests. Its final observed duration was 2498.033 ms. The two GPT-6.2 experimental code samples were not included in that run.
 
 ### AI-generated code correction
 
-The initial test suite passed 10 out of 11 tests. The SQLite test failed because Node.js SQLite returned an object with a null prototype, whereas the API returned a standard JSON object.
+The initial complete suite passed 10 of 11 tests. The SQLite test failed because a row returned by Node SQLite had a null prototype, whereas the JSON object had a standard prototype. Their property values were identical. Strict deep equality correctly distinguished the object structures.
 
-Although their field values were identical, strict deep equality rejected the comparison.
-
-The expected SQLite objects were normalized using the spread operator before comparison. After this correction, all 11 tests passed.
-
-This demonstrates the importance of testing and reviewing AI-generated code instead of assuming its correctness.
+The expected row was normalized with the spread operator (`{ ...first }`), preserving its field values. The equivalent second comparison was also corrected. The full test suite was rerun and all 11 tests passed. This correction illustrates why generated tests themselves must be reviewed.
 
 ### Frontend integration
 
-The backend was combined locally with the frontend integration branch. The interface successfully displayed the Created state, the agreed amount of 0.01 test ETH, the client and beneficiary addresses, the contract balance and block 57 on chain 31337.
+The backend and the frontend integration branch were combined locally. The interface displayed Created, 0.01 test ETH, the parties, the contract balance and block 57 on chain 31337. The read path was validated. Wallet-based Fund/Release integration and receipt history from that browser journey were not independently verified in this session.
 
-Wallet-based transaction integration was not independently verified in this session.
+Evidence should be retained under `docs/screenshots/` without private keys or credentials. The repository's current screenshot inventory has not been independently confirmed here.
+
+## Conclusion
+
+The two GPT-6.2 outputs demonstrate that prompt refinement can clarify a constraint and improve particular proposed tests without ensuring better overall correctness. The retained implementation was checked using independent expected results, simulated RPC responses, SQLite tests and a live local chain. Its observed 11/11 result is separate from the manual comparison of the experimental outputs.

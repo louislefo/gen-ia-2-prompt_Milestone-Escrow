@@ -29,13 +29,18 @@ Local DeFi Milestone Escrow application built for the ESILV Prompt Engineering f
    ```
    Do not screenshot or commit the private keys printed by Anvil.
 
-3. Deploy `contracts/MilestoneEscrow.sol` in Remix IDE:
-   - Compiler: Solidity `0.8.24`
-   - Environment: `Custom - External Http Provider` (`http://127.0.0.1:8545`) or `Foundry Provider`
-   - Constructor inputs:
-     - `_client`: Anvil Account 0 address
-     - `_beneficiary`: Anvil Account 1 address
-     - `_amount`: `10000000000000000` (0.01 test ETH in wei)
+3. Deploy `contracts/MilestoneEscrow.sol` on local Anvil (choose either option):
+   - Option A (quick CLI deploy):
+     ```bash
+     npm run contract:deploy
+     ```
+   - Option B (Remix IDE):
+     - Compiler: Solidity `0.8.24`
+     - Environment: `Custom - External Http Provider` (`http://127.0.0.1:8545`) or `Foundry Provider`
+     - Constructor inputs:
+       - `_client`: Anvil Account 0 address
+       - `_beneficiary`: Anvil Account 1 address
+       - `_amount`: `10000000000000000` (0.01 test ETH in wei)
    - Copy the deployed contract address.
 
 4. Create your local environment file from the example:
@@ -57,7 +62,7 @@ Local DeFi Milestone Escrow application built for the ESILV Prompt Engineering f
 
 ## Team Members (4 Students)
 
-- Louis Le Forestier (`louis.le_forstier@edu.devinci.fr`) - Smart Contract, Anvil, and Repo Maintainer
+- Louis Le Forestier (`louis.le_forestier@edu.devinci.fr`) - Smart Contract, Anvil, and Repo Maintainer
 - Thomas Anquetin (`thomas.anquetin@edu.devinci.fr`) - Backend API and SQLite
 - Baptiste Julie (`baptiste.julie@edu.devinci.fr`) - MetaMask Wallet Integration and QA
 - Aurelien Juvin (`aurelien.juvin@edu.devinci.fr`) - Frontend Visual UI

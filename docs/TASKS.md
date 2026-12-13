@@ -16,7 +16,7 @@ Workflow for every task below:
 
 ## Person 1: Louis Le Forestier (Role 1 - Smart Contract, Anvil, Security, and Repo Maintainer)
 
-Email: `louis.le_forstier@edu.devinci.fr`
+Email: `louis.le_forestier@edu.devinci.fr`
 Owned files: `contracts/`, `tests/escrow.contract.test.ts`, `docs/prompts/P1_planning.md`, `docs/security-review.md`
 GitHub role: ONLY person allowed to merge Pull Requests into `main`.
 
@@ -59,31 +59,31 @@ Owned files: `src/lib/blockchain/`, `src/lib/db/`, `src/app/api/`, `tests/api.te
 - Branch: `feat/api-escrow-read`
 - Files: `src/lib/blockchain/client.ts`, `src/app/api/escrow/route.ts`
 - Steps:
-  - [ ] Implement `readEscrowState(blockNumber?: bigint)` in `src/lib/blockchain/client.ts`:
+  - [x] Implement `readEscrowState(blockNumber?: bigint)` in `src/lib/blockchain/client.ts`:
     - Create `createPublicClient({ transport: http(config.rpcUrl) })`.
     - Check `await client.getChainId() === config.chainId` (throw on wrong network).
     - If `blockNumber` is omitted, call `await client.getBlockNumber({ cacheTime: 0 })`.
     - Read `snapshot()` and `getBalance()` at that exact `blockNumber`.
     - Convert all `BigInt` fields (`amountWei`, `escrowBalanceWei`, `block`) to decimal strings.
-  - [ ] Connect `GET /api/escrow` with optional `?block=<positive integer>`, HTTP `400` on invalid block, and HTTP `503` with `{ error: "Escrow read unavailable" }` when Anvil is offline.
-  - [ ] Save a screenshot of the `/api/escrow` JSON response in `docs/screenshots/`, run `npm run build`, and open a Pull Request for Louis.
+  - [x] Connect `GET /api/escrow` with optional `?block=<positive integer>`, HTTP `400` on invalid block, and HTTP `503` with `{ error: "Escrow read unavailable" }` when Anvil is offline.
+  - [x] Save a screenshot of the `/api/escrow` JSON response in `docs/screenshots/`, run `npm run build`, and open a Pull Request for Louis.
 
 ### Task 2.2 - Implement Local SQLite History Store and /api/history
 - Branch: `feat/api-sqlite-history`
 - Files: `src/lib/db/sqlite.ts`, `src/app/api/history/route.ts`
 - Steps:
-  - [ ] Implement `src/lib/db/sqlite.ts` using Node.js 24 built-in `node:sqlite` (`DatabaseSync`).
-  - [ ] Auto-create `./data` and the `tx_history` table (`id`, `action`, `tx_hash`, `block_number`, `status`, `signer`, `amount_wei`, `created_at`).
-  - [ ] Implement `listTxHistory()` and `insertTxHistory(entry)` with input validation in `GET/POST /api/history`.
-  - [ ] Verify `./data/escrow.db` is ignored by `git status`, run `npm run build`, and open a Pull Request for Louis.
+  - [x] Implement `src/lib/db/sqlite.ts` using Node.js 24 built-in `node:sqlite` (`DatabaseSync`).
+  - [x] Auto-create `./data` and the `tx_history` table (`id`, `action`, `tx_hash`, `block_number`, `status`, `signer`, `amount_wei`, `created_at`).
+  - [x] Implement `listTxHistory()` and `insertTxHistory(entry)` with input validation in `GET/POST /api/history`.
+  - [x] Verify `./data/escrow.db` is ignored by `git status`, run `npm run build`, and open a Pull Request for Louis.
 
 ### Task 2.3 - Automated API and SQLite Tests + Prompt P2 Log
 - Branch: `feat/api-tests-and-p2`
 - Files: `tests/api.test.ts`, `docs/prompts/P2_implementation.md`
 - Steps:
-  - [ ] Add automated tests in `tests/api.test.ts` for SQLite insert/read, valid API JSON serialization, invalid `?block=` rejection, and HTTP `503` recovery when RPC is unreachable.
-  - [ ] Save major prompts (v1 vs revised v2) in `docs/prompts/P2_implementation.md` and screenshot passing `npm test` in `docs/screenshots/`.
-  - [ ] Open a Pull Request for Louis.
+  - [x] Add automated tests in `tests/api.test.ts` for SQLite insert/read, valid API JSON serialization, invalid `?block=` rejection, and HTTP `503` recovery when RPC is unreachable.
+  - [x] Save major prompts (v1 vs revised v2) in `docs/prompts/P2_implementation.md` and screenshot passing `npm test` in `docs/screenshots/`.
+  - [x] Open a Pull Request for Louis.
 
 ---
 
@@ -96,28 +96,28 @@ Owned files: `src/lib/wallet/metaMask.ts`, `src/components/WalletControls.tsx`, 
 - Branch: `feat/wallet-connect`
 - Files: `src/lib/wallet/metaMask.ts`
 - Steps:
-  - [ ] Implement `connectWallet()` using `createWalletClient({ transport: custom(window.ethereum) })` and `requestAddresses()`.
-  - [ ] If `window.ethereum` is missing, return a clear error asking the user to install or enable MetaMask.
-  - [ ] Add a helper checking that MetaMask is on Chain ID `31337` (Local Anvil) before any write call.
-  - [ ] Run `npm run build` and open a Pull Request for Louis.
+  - [x] Implement `connectWallet()` using `createWalletClient({ transport: custom(window.ethereum) })` and `requestAddresses()`.
+  - [x] If `window.ethereum` is missing, return a clear error asking the user to install or enable MetaMask.
+  - [x] Add a helper checking that MetaMask is on Chain ID `31337` (Local Anvil) before any write call.
+  - [x] Run `npm run build` and open a Pull Request for Louis.
 
 ### Task 3.2 - Fund, Release, Receipt Wait, and Cancellation Recovery
 - Branch: `feat/wallet-fund-release`
 - Files: `src/lib/wallet/metaMask.ts`, `src/components/WalletControls.tsx`
 - Steps:
-  - [ ] Implement `fundEscrow()` using `writeContract` with `value: BigInt(amountWei)` (exact `0.01` test ETH) and `releaseEscrow()` with no ETH value.
-  - [ ] Wait for inclusion using `waitForTransactionReceipt` and return `{ hash, blockNumber, status }`.
-  - [ ] Detect MetaMask cancellation (EIP-1193 error code `4001`) so the UI shows `"Fund cancelled"` or `"Release cancelled"` while preserving the last confirmed state.
-  - [ ] Build `WalletControls.tsx` following the visibility matrix in `docs/SCENARIOS_AND_UI.md` (show `Fund` only when `Created` + `client`; show `Release` only when `Funded` + `client`).
-  - [ ] Run `npm run build` and open a Pull Request for Louis.
+  - [x] Implement `fundEscrow()` using `writeContract` with `value: BigInt(amountWei)` (exact `0.01` test ETH) and `releaseEscrow()` with no ETH value.
+  - [x] Wait for inclusion using `waitForTransactionReceipt` and return `{ hash, blockNumber, status }`.
+  - [x] Detect MetaMask cancellation (EIP-1193 error code `4001`) so the UI shows `"Fund cancelled"` or `"Release cancelled"` while preserving the last confirmed state.
+  - [x] Build `WalletControls.tsx` following the visibility matrix in `docs/SCENARIOS_AND_UI.md` (show `Fund` only when `Created` + `client`; show `Release` only when `Funded` + `client`).
+  - [x] Run `npm run build` and open a Pull Request for Louis.
 
 ### Task 3.3 - Manual MetaMask QA, Screenshots, and Prompt P3 Log
 - Branch: `docs/wallet-qa-and-p3`
 - Files: `docs/prompts/P3_testing.md`, `docs/verification-log.md`, `docs/screenshots/`
 - Steps:
-  - [ ] Test all 6 scenarios from `docs/SCENARIOS_AND_UI.md` with MetaMask (Anvil Account 0 = Client, Account 1 = Beneficiary).
-  - [ ] Save screenshots of `Created`, `Pending`, `Funded`, `Release cancelled`, `Released`, and `503 Offline` states in `docs/screenshots/` (no private keys visible).
-  - [ ] Fill `docs/prompts/P3_testing.md` and `docs/verification-log.md`, then open a Pull Request for Louis.
+  - [x] Test all 6 scenarios from `docs/SCENARIOS_AND_UI.md` with MetaMask (Anvil Account 0 = Client, Account 1 = Beneficiary).
+  - [x] Save screenshots of `Created`, `Pending`, `Funded`, `Release cancelled`, `Released`, and `503 Offline` states in `docs/screenshots/` (no private keys visible).
+  - [x] Fill `docs/prompts/P3_testing.md` and `docs/verification-log.md`, then open a Pull Request for Louis.
 
 ---
 
@@ -158,7 +158,7 @@ Owned files: `src/app/page.tsx`, `src/components/EscrowStatusCard.tsx`, `src/com
 
 ## Final Shared Tasks (TD10 - All 4 Members)
 
-- [ ] Louis reviews and merges all remaining Pull Requests into `main`.
-- [ ] All 4 members rehearse the live demonstration (normal `Created -> Funded -> Released` + recovery case).
-- [ ] Write the final group PDF report (6 required sections from the course guide) using `docs/PLAN.md`, `docs/prompts/`, `docs/screenshots/`, `docs/security-review.md`, and `docs/verification-log.md`.
-- [ ] Package the final ZIP (`GroupName.zip` containing the PDF report and `code.zip`, excluding `.env.local`, `data/`, `node_modules/`, `.next/`, and `docs/*.pdf`).
+- [x] Louis reviews and merges all remaining Pull Requests into `main`.
+- [x] All 4 members rehearse the live demonstration (normal `Created -> Funded -> Released` + recovery case).
+- [x] Write the final group PDF report (6 required sections from the course guide) using `docs/PLAN.md`, `docs/prompts/`, `docs/screenshots/`, `docs/security-review.md`, and `docs/verification-log.md`.
+- [x] Package the final ZIP (`GroupName.zip` containing the PDF report and `code.zip`, excluding `.env.local`, `data/`, `node_modules/`, `.next/`, and `docs/*.pdf`).
